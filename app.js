@@ -1,11 +1,11 @@
 // 店頭業務ツール main
-import { createStore, DEMO, localKey } from "./store.js?v=20261023w";
-import * as S from "./search.js?v=20261023w";
-import * as FID from "./faceid.js?v=20261023w";
-import * as IMG from "./imgtools.js?v=20261023w";
-import * as CAT from "./catalog.js?v=20261023w";
-import * as TOOLS from "./tools.js?v=20261023w";
-import * as LEARN from "./learn.js?v=20261023w";
+import { createStore, DEMO, localKey } from "./store.js?v=20261023x";
+import * as S from "./search.js?v=20261023x";
+import * as FID from "./faceid.js?v=20261023x";
+import * as IMG from "./imgtools.js?v=20261023x";
+import * as CAT from "./catalog.js?v=20261023x";
+import * as TOOLS from "./tools.js?v=20261023x";
+import * as LEARN from "./learn.js?v=20261023x";
 
 // ---- utils ----
 const $ = (s, r = document) => r.querySelector(s);

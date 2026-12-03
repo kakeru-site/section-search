@@ -4773,13 +4773,15 @@ img.blur {
 }
 .sh-row {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 48px;
 }
 .sh-my {
   display: flex;
   align-items: baseline;
   gap: 6px;
+  flex: none;
+  white-space: nowrap;
 }
 .sh-num {
   font-size: 40px;
@@ -4791,6 +4793,7 @@ img.blur {
 }
 .sh-unit {
   font-size: 26px;
+  white-space: nowrap;
 }
 .sh-stamp {
   width: 110px;
@@ -4804,6 +4807,7 @@ img.blur {
   font-size: 15px;
   line-height: 1.3;
   margin-left: auto;
+  flex: none;
 }
 .sh-stamp .sh-date {
   font-size: 16px;

@@ -1,22 +1,22 @@
 // 店頭ツール：売価計算・原価計算・パッドローター・バルブ検索・オイル／ケミカル検索
 // 計算は全部整数でやる（Excelの小数のずれを出さないため）
-import * as S from "./search.js?v=20261023w";
-import { yomiText } from "./yomi.js?v=20261023w";
-import { sphDocsHtml } from "./sphdocs.js?v=20261023w";
-import { PIT_TOC, pitDocsBody } from "./pitdocs.js?v=20261023w";
-import { docModel } from "./sphxlsx.js?v=20261023w";
-import { quickModel, quickHtml } from "./sphquick.js?v=20261023w";
-import { bulbGuideHtml, bulbGuideModel, guideFigs } from "./bulbdocs.js?v=20261023w";
-import { EXT_GROUPS, SMALL_RE, AREAS, AREA_HINTS, metaOf, groupFigs, carFront } from "./extdocs.js?v=20261023w";
-import { INN_GROUPS, INN_CATS, catOfInn, catIndexInn, metaOfInn, groupFigsInn } from "./inndocs.js?v=20261023w";
-import { buildOilWorkbook, KINDS } from "./oilxlsx.js?v=20261023w";
-import { buildLookupWorkbook } from "./lookupxlsx.js?v=20261023w";
-import { buildPitWorkbook } from "./pitxlsx.js?v=20261023w";
-import { buildPartWorkbook } from "./partxlsx.js?v=20261023w";
-import { buildCalcWorkbook } from "./calcxlsx.js?v=20261023w";
-import { readBase, injectSheets, uniqueName, addRowBreaks } from "./xlsxinject.js?v=20261023w";
-import { buildLabelWorkbook } from "./labelxlsx.js?v=20261023w";
-import { buildAtenaWorkbook, atenaBatchBreakRows } from "./atenaxlsx.js?v=20261023w";
+import * as S from "./search.js?v=20261023x";
+import { yomiText } from "./yomi.js?v=20261023x";
+import { sphDocsHtml } from "./sphdocs.js?v=20261023x";
+import { PIT_TOC, pitDocsBody } from "./pitdocs.js?v=20261023x";
+import { docModel } from "./sphxlsx.js?v=20261023x";
+import { quickModel, quickHtml } from "./sphquick.js?v=20261023x";
+import { bulbGuideHtml, bulbGuideModel, guideFigs } from "./bulbdocs.js?v=20261023x";
+import { EXT_GROUPS, SMALL_RE, AREAS, AREA_HINTS, metaOf, groupFigs, carFront } from "./extdocs.js?v=20261023x";
+import { INN_GROUPS, INN_CATS, catOfInn, catIndexInn, metaOfInn, groupFigsInn } from "./inndocs.js?v=20261023x";
+import { buildOilWorkbook, KINDS } from "./oilxlsx.js?v=20261023x";
+import { buildLookupWorkbook } from "./lookupxlsx.js?v=20261023x";
+import { buildPitWorkbook } from "./pitxlsx.js?v=20261023x";
+import { buildPartWorkbook } from "./partxlsx.js?v=20261023x";
+import { buildCalcWorkbook } from "./calcxlsx.js?v=20261023x";
+import { readBase, injectSheets, uniqueName, addRowBreaks } from "./xlsxinject.js?v=20261023x";
+import { buildLabelWorkbook } from "./labelxlsx.js?v=20261023x";
+import { buildAtenaWorkbook, atenaBatchBreakRows } from "./atenaxlsx.js?v=20261023x";
 
 let C = null; // app.js から道具を受け取る
 export function setup(ctx) {
@@ -811,7 +811,7 @@ let bulbAll = null;
 const loadPitBulbs = () =>
   pitBulbs
     ? Promise.resolve(pitBulbs)
-    : fetch("pitbulbs.json?v=20261023w")
+    : fetch("pitbulbs.json?v=20261023x")
         .then((r) => r.json())
         .then((j) => ((bulbAll = null), (pitBulbs = j)))
         .catch(() => ((bulbAll = null), (pitBulbs = [])));
@@ -2733,7 +2733,7 @@ let pitData = null;
 const loadPit = () =>
   pitData
     ? Promise.resolve(pitData)
-    : Promise.all(["pitelements.json", "pitpages.json"].map((f) => fetch(`${f}?v=20261023w`).then((r) => r.json())))
+    : Promise.all(["pitelements.json", "pitpages.json"].map((f) => fetch(`${f}?v=20261023x`).then((r) => r.json())))
         .then(([rows, pages]) => {
           const M = ["日産", "トヨタ", "ダイハツ", "三菱", "スズキ", "マツダ", "ホンダ", "スバル", "いすゞ", "日野/UD", "東洋エレメント", "日東工業"];
           const clean = (x) => x.replace(/\((※\d|日野|UD)\)/g, "").trim();
@@ -2965,7 +2965,7 @@ function renderCo() {
     if (k) exportLookupIntoBase(k, e.target.files[0]).finally(() => (e.target.value = ""));
   });
 }
-const pitRows = async () => (await fetch("pitelements.json?v=20261023w")).json();
+const pitRows = async () => (await fetch("pitelements.json?v=20261023x")).json();
 const buildCo = async (X, k, o) => (k.pit ? buildPitWorkbook(X, { ...o, rows: await pitRows() }) : k.label ? buildLabelWorkbook(X, o) : k.atena ? buildAtenaWorkbook(X, o) : buildLookupWorkbook(X, { ...o, kinds: k.kinds }));
 async function exportLookupXlsx(k) {
   try {
