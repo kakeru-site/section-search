@@ -1,22 +1,22 @@
 // 店頭ツール：売価計算・原価計算・パッドローター・バルブ検索・オイル／ケミカル検索
 // 計算は全部整数でやる（Excelの小数のずれを出さないため）
-import * as S from "./search.js?v=20261023v";
-import { yomiText } from "./yomi.js?v=20261023v";
-import { sphDocsHtml } from "./sphdocs.js?v=20261023v";
-import { PIT_TOC, pitDocsBody } from "./pitdocs.js?v=20261023v";
-import { docModel } from "./sphxlsx.js?v=20261023v";
-import { quickModel, quickHtml } from "./sphquick.js?v=20261023v";
-import { bulbGuideHtml, bulbGuideModel, guideFigs } from "./bulbdocs.js?v=20261023v";
-import { EXT_GROUPS, SMALL_RE, AREAS, AREA_HINTS, metaOf, groupFigs, carFront } from "./extdocs.js?v=20261023v";
-import { INN_GROUPS, INN_CATS, catOfInn, catIndexInn, metaOfInn, groupFigsInn } from "./inndocs.js?v=20261023v";
-import { buildOilWorkbook, KINDS } from "./oilxlsx.js?v=20261023v";
-import { buildLookupWorkbook } from "./lookupxlsx.js?v=20261023v";
-import { buildPitWorkbook } from "./pitxlsx.js?v=20261023v";
-import { buildPartWorkbook } from "./partxlsx.js?v=20261023v";
-import { buildCalcWorkbook } from "./calcxlsx.js?v=20261023v";
-import { readBase, injectSheets, uniqueName, addRowBreaks } from "./xlsxinject.js?v=20261023v";
-import { buildLabelWorkbook } from "./labelxlsx.js?v=20261023v";
-import { buildAtenaWorkbook, atenaBatchBreakRows } from "./atenaxlsx.js?v=20261023v";
+import * as S from "./search.js?v=20261023w";
+import { yomiText } from "./yomi.js?v=20261023w";
+import { sphDocsHtml } from "./sphdocs.js?v=20261023w";
+import { PIT_TOC, pitDocsBody } from "./pitdocs.js?v=20261023w";
+import { docModel } from "./sphxlsx.js?v=20261023w";
+import { quickModel, quickHtml } from "./sphquick.js?v=20261023w";
+import { bulbGuideHtml, bulbGuideModel, guideFigs } from "./bulbdocs.js?v=20261023w";
+import { EXT_GROUPS, SMALL_RE, AREAS, AREA_HINTS, metaOf, groupFigs, carFront } from "./extdocs.js?v=20261023w";
+import { INN_GROUPS, INN_CATS, catOfInn, catIndexInn, metaOfInn, groupFigsInn } from "./inndocs.js?v=20261023w";
+import { buildOilWorkbook, KINDS } from "./oilxlsx.js?v=20261023w";
+import { buildLookupWorkbook } from "./lookupxlsx.js?v=20261023w";
+import { buildPitWorkbook } from "./pitxlsx.js?v=20261023w";
+import { buildPartWorkbook } from "./partxlsx.js?v=20261023w";
+import { buildCalcWorkbook } from "./calcxlsx.js?v=20261023w";
+import { readBase, injectSheets, uniqueName, addRowBreaks } from "./xlsxinject.js?v=20261023w";
+import { buildLabelWorkbook } from "./labelxlsx.js?v=20261023w";
+import { buildAtenaWorkbook, atenaBatchBreakRows } from "./atenaxlsx.js?v=20261023w";
 
 let C = null; // app.js から道具を受け取る
 export function setup(ctx) {
@@ -141,6 +141,7 @@ const T = Object.assign(
     ext: { q: "", group: "", cat: "" },
     inn: { q: "", group: "", cat: "" },
     pit: { q: "", kind: "", series: "" },
+    shiire: { month: "", days: "" },
   },
   load() || {},
 );
@@ -176,6 +177,7 @@ const TABS = [
   ["inn", "部品検索(内装・機関)"],
   ["pit", "エレメント互換表"],
   ["batt", "バッテリー資料"],
+  ["shiire", "仕入れ明細シート"],
   ["co", "会社Excelへ"],
   ["xfer", "たまご"],
   ["text", "テキストコピペ"],
@@ -192,7 +194,7 @@ export function render(main) {
       render(main);
     }),
   );
-  ({ sale: renderSale, cost: renderCost, pad: renderPad, bulb: renderBulb, oil: renderOil, sph: renderSph, ext: renderExt, inn: renderInn, pit: renderPit, batt: renderBatt, co: renderCo, xfer: renderXfer, text: renderText })[T.tab]();
+  ({ sale: renderSale, cost: renderCost, pad: renderPad, bulb: renderBulb, oil: renderOil, sph: renderSph, ext: renderExt, inn: renderInn, pit: renderPit, batt: renderBatt, shiire: renderShiire, co: renderCo, xfer: renderXfer, text: renderText })[T.tab]();
 }
 // 描き直すたびにリスナーが重ならないよう、入れ物ごと作り直す
 function fresh() {
@@ -809,7 +811,7 @@ let bulbAll = null;
 const loadPitBulbs = () =>
   pitBulbs
     ? Promise.resolve(pitBulbs)
-    : fetch("pitbulbs.json?v=20261023v")
+    : fetch("pitbulbs.json?v=20261023w")
         .then((r) => r.json())
         .then((j) => ((bulbAll = null), (pitBulbs = j)))
         .catch(() => ((bulbAll = null), (pitBulbs = [])));
@@ -2731,7 +2733,7 @@ let pitData = null;
 const loadPit = () =>
   pitData
     ? Promise.resolve(pitData)
-    : Promise.all(["pitelements.json", "pitpages.json"].map((f) => fetch(`${f}?v=20261023v`).then((r) => r.json())))
+    : Promise.all(["pitelements.json", "pitpages.json"].map((f) => fetch(`${f}?v=20261023w`).then((r) => r.json())))
         .then(([rows, pages]) => {
           const M = ["日産", "トヨタ", "ダイハツ", "三菱", "スズキ", "マツダ", "ホンダ", "スバル", "いすゞ", "日野/UD", "東洋エレメント", "日東工業"];
           const clean = (x) => x.replace(/\((※\d|日野|UD)\)/g, "").trim();
@@ -2875,6 +2877,53 @@ function renderBatt() {
   });
 }
 
+// ---- 仕入れ明細シート：回収した仕入れ明細の束に付ける、確認済みの大きな表紙を作る ----
+function shiireHtml(s) {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `<div class="sh-title">仕入れ明細　1回目<span class="sh-chk">☑</span>済</div>
+    <div class="sh-row">
+      <div class="sh-my"><span class="sh-num">${esc(s.month || "")}</span><span class="sh-unit">月</span></div>
+      <div class="sh-my"><span class="sh-num">${esc(s.days || "")}</span><span class="sh-unit">日分</span></div>
+      <div class="sh-stamp"><span>本</span><span class="sh-date">${mm}/${dd}</span><span>橋</span></div>
+    </div>`;
+}
+function renderShiire() {
+  const box = fresh();
+  const s = T.shiire;
+  box.innerHTML = `<div class="tbar">
+      <div class="tfield"><label>月</label><input id="shmonth" class="inp num sm" inputmode="numeric" placeholder="例：12" value="${esc(s.month)}"></div>
+      <div class="tfield"><label>日分（まとめた日数）</label><input id="shdays" class="inp num sm" inputmode="numeric" placeholder="例：2" value="${esc(s.days)}"></div>
+    </div>
+    <div class="sh-wrap"><div id="shiiredoc" class="shiire-doc">${shiireHtml(s)}</div></div>
+    <div class="tacts"><button class="btn pri" data-shprint="1">印刷する（A4横）</button></div>`;
+  const refresh = () => {
+    $("#shiiredoc", box).innerHTML = shiireHtml(T.shiire);
+  };
+  $("#shmonth", box).addEventListener("input", (e) => {
+    s.month = e.target.value;
+    save();
+    refresh();
+  });
+  $("#shdays", box).addEventListener("input", (e) => {
+    s.days = e.target.value;
+    save();
+    refresh();
+  });
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || !b.dataset.shprint) return;
+    const st = document.createElement("style");
+    st.textContent = "@page { size: A4 landscape; margin: 10mm; }";
+    document.head.appendChild(st);
+    document.body.classList.add("print-shiire");
+    const off = () => (document.body.classList.remove("print-shiire"), st.remove(), removeEventListener("afterprint", off));
+    addEventListener("afterprint", off);
+    print();
+  });
+}
+
 // ---- 会社Excelへ：ユーザーコード検索・部品番号検索の、Excelを作る（サイトには、データを載せない） ----
 const CO_KINDS = [
   { id: "user", kinds: ["user"], name: "ユーザーコード検索", desc: "名前・電話番号・コード・特記で、ユーザーコード・担当・特記を探す。電話の折り返し、問い合わせ、売り上げの時に。", sheets: "ユーザー検索・ユーザーデータ" },
@@ -2916,7 +2965,7 @@ function renderCo() {
     if (k) exportLookupIntoBase(k, e.target.files[0]).finally(() => (e.target.value = ""));
   });
 }
-const pitRows = async () => (await fetch("pitelements.json?v=20261023v")).json();
+const pitRows = async () => (await fetch("pitelements.json?v=20261023w")).json();
 const buildCo = async (X, k, o) => (k.pit ? buildPitWorkbook(X, { ...o, rows: await pitRows() }) : k.label ? buildLabelWorkbook(X, o) : k.atena ? buildAtenaWorkbook(X, o) : buildLookupWorkbook(X, { ...o, kinds: k.kinds }));
 async function exportLookupXlsx(k) {
   try {
